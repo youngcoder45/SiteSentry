@@ -6,6 +6,10 @@
 
 SiteSentry connects physical construction-site observations with digital project records. Rather than acting as a generic chatbot or CRUD tracker, it extracts structured facts from project documents and site photographs, reconciles them deterministically, cites original evidence for every finding, explicitly surfaces uncertainty, and routes low-confidence or conflicting items for human approval.
 
+## Dashboard
+
+![SiteSentry delivery verification dashboard](public/homepage.png)
+
 ---
 
 ## The Problem
