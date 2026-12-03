@@ -1,7 +1,7 @@
 """Document ingestion and extraction API endpoints."""
 
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
@@ -12,6 +12,7 @@ from app.ai.providers.base import (
     ProviderUnavailableError,
 )
 from app.ai.providers.factory import get_ai_provider
+from app.api.mime import UnsupportedMediaTypeError, resolve_document_mime
 from app.core.config import Settings, get_settings
 from app.schemas import SourceType
 from app.services.documents.extractor import (
@@ -23,37 +24,6 @@ from app.services.documents.extractor import (
 from app.services.documents.pdf_reader import DocumentIngestionError
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
-
-ALLOWED_DOCUMENT_MIME_TYPES: set[str] = {
-    "application/pdf",
-    "image/png",
-    "image/jpeg",
-    "text/plain",
-}
-
-EXTENSION_MIME_MAP: dict[str, Literal["application/pdf", "image/png", "image/jpeg", "text/plain"]] = {
-    ".pdf": "application/pdf",
-    ".png": "image/png",
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".txt": "text/plain",
-}
-
-
-def _resolve_document_mime(
-    content_type: str | None, filename: str
-) -> Literal["application/pdf", "image/png", "image/jpeg", "text/plain"]:
-    if content_type in ALLOWED_DOCUMENT_MIME_TYPES:
-        return content_type  # type: ignore[return-value]
-    if content_type in {None, "", "application/octet-stream"}:
-        ext = Path(filename).suffix.lower()
-        if ext in EXTENSION_MIME_MAP:
-            return EXTENSION_MIME_MAP[ext]
-    raise HTTPException(
-        status_code=415,
-        detail="Unsupported document type. Allowed types: PDF, PNG, JPEG, or plain text.",
-    )
-
 
 def _validate_document_source_type(source_type: SourceType) -> DocumentSourceType:
     if source_type == SourceType.PHOTOGRAPH:
@@ -81,7 +51,10 @@ async def extract_document(
     """Ingest a project document and extract structured records with page-level evidence."""
     doc_source_type = _validate_document_source_type(source_type)
     raw_filename = Path(file.filename or "document.pdf").name
-    mime_type = _resolve_document_mime(file.content_type, raw_filename)
+    try:
+        mime_type = resolve_document_mime(file.content_type, raw_filename)
+    except UnsupportedMediaTypeError as exc:
+        raise HTTPException(status_code=415, detail=str(exc)) from exc
     file_bytes = await file.read()
 
     try:

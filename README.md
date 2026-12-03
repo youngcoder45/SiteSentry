@@ -76,7 +76,7 @@ See [docs/architecture.md](docs/architecture.md) for the 8-layer system design a
 ## Technology Stack
 
 - **Frontend:** Next.js (App Router), TypeScript, React, Tailwind CSS, Lucide Icons
-- **Backend:** Python 3.12+, FastAPI, Pydantic v2, SQLite (repository-abstracted for PostgreSQL migration)
+- **Backend:** Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2 with SQLite (repository-abstracted for PostgreSQL migration)
 - **Document & Visual Intelligence (Phases 2–3):** PyMuPDF, Tesseract OCR, Pillow (validation/preprocessing), optional OpenCV for future preprocessing, Pluggable Multimodal AI Provider (`mock` and `gemini`)
 - **Agent Interoperability (Phase 7):** Official Python MCP SDK
 
@@ -91,7 +91,7 @@ See [docs/architecture.md](docs/architecture.md) for the 8-layer system design a
 | **Phase 2** | Document intelligence (PDF text, OCR fallback, PO/challan/spec extraction) | **Completed** |
 | **Phase 3** | Visual intelligence (image validation, preprocessing, OCR, multimodal extraction) | **Completed** |
 | **Phase 4** | Deterministic reconciliation and contextual findings engine | **Completed** |
-| **Phase 5** | Inspection workflow, SQLite persistence, retry/idempotency, human review | Planned |
+| **Phase 5** | Inspection workflow, SQLite persistence, retry/idempotency, human review | **Completed** |
 | **Phase 6** | Full enterprise frontend dashboard and evidence viewer | Planned |
 | **Phase 7** | MCP server integration and external client verification | Planned |
 | **Phase 8** | 15+ synthetic scenarios, evaluation metrics, end-to-end prototype | Planned |
@@ -109,6 +109,8 @@ cp .env.example .env
 ```
 
 By default, `AI_PROVIDER=mock` is configured so the system runs locally without requiring external API keys or a GPU.
+
+The SQLite database and local storage directories are created automatically on the first request.
 
 ### 2. Run the Backend
 
@@ -172,9 +174,9 @@ npm run dev
 
 ## Project Status
 
-**Current Stage:** Phase 4 complete.
+**Current Stage:** Phase 5 complete.
 
-Implemented through Phase 4:
+Implemented through Phase 5:
 - Monorepo layout (`backend/`, `frontend/`, `mcp/`, `dataset/`, `docs/`, `tests/`)
 - Architecture, roadmap, and data-contract documentation with canonical JSON example
 - FastAPI backend with structured settings, health endpoint (`GET /health`), document extraction endpoint (`POST /api/documents/extract`), and pluggable AI providers (`MockAIProvider` and `GeminiAIProvider`)
@@ -182,9 +184,9 @@ Implemented through Phase 4:
 - Document intelligence pipeline: PyMuPDF page text extraction, OCR fallback interface (`TesseractOCRBackend`), PO/delivery-challan/specification extraction, and page-level `Evidence` mapping
 - Visual intelligence pipeline (`POST /api/images/analyze`): photograph validation, Pillow preprocessing, label OCR, deterministic label parsing, multimodal extraction through `MockAIProvider`/`GeminiAIProvider`, and image `Evidence` with explicit quantity-verification bounds
 - Deterministic reconciliation engine (`backend/app/services/reconciliation/`): normalized exact comparisons for model, manufacturer, quantity, and destination; serial-deduplicated unit counts across photographs; purchase-order vs. delivery-challan conflict detection; findings that always carry evidence and escalate any uncertain or mismatched state to human review
+- Inspection workflow backed by SQLAlchemy/SQLite (`backend/app/repositories/`): project and inspection endpoints, document/photograph uploads with local file storage, deterministic analysis, stored reports, and human review that drives `needs_review` → `completed`
 - Next.js TypeScript frontend starter displaying live backend connectivity status
 - Automated tests covering health/config, providers, domain schemas, PDF/OCR ingestion, document extraction, photograph validation/preprocessing, label parsing, visual-analysis bounds, and both extraction APIs
 
-Not yet implemented (scheduled for Phases 5–8):
-- Persistent SQLite database models and `/api/projects` / `/api/inspections` endpoints
+Not yet implemented (scheduled for Phases 6–8):
 - Full inspection UI workflow and MCP tools

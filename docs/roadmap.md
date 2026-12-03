@@ -55,14 +55,19 @@ Development is strictly phase-gated across 8 phases. Each phase must produce wor
 
 ---
 
-## Phase 5 — Inspection Workflow and Backend Persistence (Next)
+## Phase 5 — Inspection Workflow and Backend Persistence (Completed)
 - **Objective:** End-to-end API endpoints backed by SQLite repositories and safe file storage.
-- **Endpoints:** `/api/projects`, `/api/inspections`, `/analyze`, `/report`, `/review`.
-- **Acceptance Criteria:** Inspections persist across backend restarts; interrupted runs can be inspected/retried safely without duplicating findings.
+- **Deliverables:**
+  - `backend/app/repositories/` — SQLAlchemy 2 engine/session management, ORM tables (`projects`, `inspections`, `artifacts`, `observations`, `findings`, `reviews`), and repositories with JSON payloads validated by the Phase 1 schemas
+  - `backend/app/services/storage.py` — traversal-safe local file storage under `STORAGE_DIR`
+  - `backend/app/services/inspections.py` — workflow orchestration: uploads, analysis, reports, human review, status derivation, stale-finding invalidation
+  - Endpoints: `POST/GET /api/projects`, `GET /api/projects/{id}`, `POST/GET /api/inspections`, `GET /api/inspections/{id}`, `POST /api/inspections/{id}/documents`, `POST /api/inspections/{id}/photographs`, `POST /api/inspections/{id}/analyze`, `GET /api/inspections/{id}/report`, `POST /api/inspections/{id}/review`
+  - Phase 5 tests covering CRUD, upload persistence, duplicate rejection, analysis, review resolution, idempotent re-analysis, retry after simulated failure, and restart survival
+- **Acceptance Criteria:** Inspections persist across backend restarts; interrupted runs can be identified and retried safely without duplicating findings; an inspection becomes `completed` only when every review-required finding has a non-pending decision.
 
 ---
 
-## Phase 6 — Frontend Dashboard
+## Phase 6 — Frontend Dashboard (Next)
 - **Objective:** Enterprise construction-tech UI covering projects, uploads, inspection status, findings table, evidence viewer, and human review actions.
 - **Acceptance Criteria:** Complete delivery verification workflow executable entirely through the UI using live backend responses.
 

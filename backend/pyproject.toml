@@ -17,6 +17,7 @@ dependencies = [
     "pillow>=11.0.0",
     "pytesseract>=0.3.13",
     "python-multipart>=0.0.12",
+    "sqlalchemy>=2.0.36",
 ]
 
 [project.optional-dependencies]

@@ -62,3 +62,14 @@ This document defines the canonical domain entities implemented in **Phase 1**.
 4. **Documents:** a delivery record disagreeing with the expected record produces `conflicting_documents` with `conflicting_evidence` certainty, citing both sources with page numbers.
 5. **Unreadable evidence:** no readable model number yields `unreadable_label` (`uncertain`), never a fabricated `model_mismatch`.
 6. **Escalation:** every finding except `verified` exact matches sets `requires_human_review=true`, satisfying the Phase 1 escalation invariant.
+
+---
+
+## Phase 5 Persistence Notes
+
+- **Tables:** `projects`, `inspections`, `artifacts`, `observations`, `findings`, `reviews`. Indexed columns (project, status, type, certainty) support lookups while full Pydantic payloads remain the canonical JSON.
+- **Files:** stored under `STORAGE_DIR` using traversal-safe relative `storage_key` values; absolute paths and `..` are rejected.
+- **Uploads invalidate results:** adding a document or photograph clears findings and reviews and sets status to `pending`.
+- **Analysis:** sets `processing` before work (so interrupted runs are visible), replaces findings deterministically, clears prior reviews, then sets `needs_review` or `completed`.
+- **Completion rule:** `completed` only when every finding with `requires_human_review=true` has a non-`pending` review decision.
+- **Duplicate rejection:** identical bytes (same SHA-256) of the same artifact kind within one inspection are rejected with HTTP 409.

@@ -73,7 +73,14 @@ SiteSentry is designed to be:
 ### Layer 2: Backend API (`backend/app/api/`)
 - FastAPI application with Pydantic v2 validation and consistent JSON error envelopes.
 - Handles project/inspection lifecycle, file upload validation (MIME type, size limits, safe filenames), and inspection orchestration.
-- Never exposes internal filesystem paths or secrets to clients.
+- Workflow endpoints (Phase 5): `POST/GET /api/projects`, `POST/GET /api/inspections`, `/documents`, `/photographs`, `/analyze`, `/report`, `/review`.
+- Never exposes internal filesystem paths or secrets to clients (artifact responses carry relative `storage_key` values only).
+
+### Persistence (`backend/app/repositories/` — Phase 5, implemented)
+- SQLAlchemy 2 engine from `DATABASE_URL` (SQLite default; PostgreSQL-ready) with a `Database` that owns schema creation and sessions.
+- Tables: `projects`, `inspections`, `artifacts`, `observations`, `findings`, `reviews`. Full Pydantic payloads are stored as JSON while indexed columns (project, status, type, certainty) support lookups.
+- Files are stored under `STORAGE_DIR` using traversal-safe relative keys.
+- Uploading a new artifact invalidates previous findings and returns the inspection to `pending`; analysis sets `processing` before work so interrupted runs are visible; re-analysis replaces findings and clears prior reviews so decisions always apply to a known analysis.
 
 ### Layer 3: Document Intelligence (`backend/app/services/documents/` — Phase 2)
 - Extracts native PDF text using PyMuPDF and falls back to OCR for scanned pages.
@@ -108,9 +115,9 @@ SiteSentry is designed to be:
 - Avoids naive score averaging across unrelated fields.
 - Flags low-confidence or conflicting findings for human review.
 
-### Layer 8: MCP Server (`mcp/` — Phase 7)
-- Built with the official Python MCP SDK.
-- Imports and executes the same underlying backend service layer as the REST API so business rules and provenance never diverge.
+### Layer 8: MCP Server (`mcp/` — Phase 7, planned)
+- Will call the same `InspectionWorkflowService` used by the REST API, so status transitions and evidence rules never diverge.
+- Built with the official Python MCP SDK, with structured tool inputs and outputs.
 
 ---
 

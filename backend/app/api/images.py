@@ -1,7 +1,7 @@
 """Photograph analysis API endpoints."""
 
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
@@ -12,47 +12,18 @@ from app.ai.providers.base import (
     ProviderUnavailableError,
 )
 from app.ai.providers.factory import get_ai_provider
+from app.api.deps import provide_ocr_backend
+from app.api.mime import UnsupportedMediaTypeError, resolve_photograph_mime
 from app.core.config import Settings, get_settings
-from app.services.documents.ocr import OCRBackend, TesseractOCRBackend
+from app.services.documents.ocr import OCRBackend
 from app.services.images.analyzer import (
     ImageAnalysisResponse,
     ImageIntelligenceService,
     ImageTooLargeError,
 )
-from app.services.images.preprocessing import (
-    ALLOWED_IMAGE_MIME_TYPES,
-    ImageValidationError,
-)
+from app.services.images.preprocessing import ImageValidationError
 
 router = APIRouter(prefix="/api/images", tags=["images"])
-
-PhotographMimeType = Literal["image/jpeg", "image/png", "image/webp"]
-
-EXTENSION_MIME_MAP: dict[str, PhotographMimeType] = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".webp": "image/webp",
-}
-
-
-def provide_ocr_backend() -> OCRBackend:
-    """Dependency seam so tests can inject a deterministic OCR backend."""
-    return TesseractOCRBackend()
-
-
-def _resolve_image_mime(content_type: str | None, filename: str) -> PhotographMimeType:
-    if content_type in ALLOWED_IMAGE_MIME_TYPES:
-        return content_type  # type: ignore[return-value]
-    if content_type in {None, "", "application/octet-stream"}:
-        ext = Path(filename).suffix.lower()
-        if ext in EXTENSION_MIME_MAP:
-            return EXTENSION_MIME_MAP[ext]
-    raise HTTPException(
-        status_code=415,
-        detail="Unsupported photograph type. Allowed types: JPEG, PNG, or WEBP.",
-    )
-
 
 @router.post(
     "/analyze",
@@ -69,7 +40,10 @@ async def analyze_photograph(
 ) -> ImageAnalysisResponse:
     """Validate a photograph, read its label, and return evidence-backed observations."""
     raw_filename = Path(file.filename or "photograph.jpg").name
-    mime_type = _resolve_image_mime(file.content_type, raw_filename)
+    try:
+        mime_type = resolve_photograph_mime(file.content_type, raw_filename)
+    except UnsupportedMediaTypeError as exc:
+        raise HTTPException(status_code=415, detail=str(exc)) from exc
     file_bytes = await file.read()
 
     try:
