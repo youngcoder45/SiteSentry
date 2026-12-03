@@ -1,215 +1,296 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import {
-  ShieldCheck,
-  Server,
-  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  FolderKanban,
   RefreshCw,
-  FileSearch,
-  Camera,
   Scale,
-  UserCheck,
+  ShieldAlert,
+  XCircle,
 } from "lucide-react";
-import { fetchBackendHealth, getApiBaseUrl } from "@/lib/api";
-import type { HealthResponse } from "@/types/domain";
 
-export default function HomePage() {
+import { AppShell } from "@/components/app-shell";
+import {
+  EmptyBlock,
+  ErrorBlock,
+  InspectionStatusBadge,
+  LoadingBlock,
+  Panel,
+} from "@/components/ui";
+import {
+  errorMessage,
+  fetchBackendHealth,
+  listInspections,
+  listProjects,
+} from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
+import type { HealthResponse, Inspection, Project } from "@/types/domain";
+
+function MetricCard({
+  label,
+  value,
+  detail,
+  icon,
+  tone,
+}: {
+  label: string;
+  value: number;
+  detail: string;
+  icon: React.ReactNode;
+  tone: string;
+}) {
+  return (
+    <div className={`rounded-lg border p-4 ${tone}`}>
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium uppercase tracking-wide">{label}</span>
+        {icon}
+      </div>
+      <p className="mt-2 text-2xl font-semibold">{value}</p>
+      <p className="mt-1 text-xs opacity-80">{detail}</p>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [inspections, setInspections] = useState<Inspection[]>([]);
   const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadHealth = useCallback(async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchBackendHealth();
-      setHealth(data);
+      const [projectData, inspectionData, healthData] = await Promise.all([
+        listProjects(),
+        listInspections(),
+        fetchBackendHealth(),
+      ]);
+      setProjects(projectData);
+      setInspections(inspectionData);
+      setHealth(healthData);
     } catch (err) {
-      setHealth(null);
-      setError(err instanceof Error ? err.message : "Unable to reach backend service.");
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadHealth();
-  }, [loadHealth]);
+    void load();
+  }, [load]);
+
+  const projectNames = new Map(projects.map((project) => [project.project_id, project.name]));
+  const needingReview = inspections.filter(
+    (inspection) => inspection.status === "needs_review",
+  ).length;
+  const completed = inspections.filter(
+    (inspection) => inspection.status === "completed",
+  ).length;
+  const mismatchFindings = inspections
+    .flatMap((inspection) => inspection.findings)
+    .filter((finding) => finding.certainty === "mismatch").length;
+  const recent = [...inspections]
+    .sort((left, right) => right.updated_at.localeCompare(left.updated_at))
+    .slice(0, 6);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-[#0f2942] text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-sky-300" />
-            <div>
-              <h1 className="text-lg font-semibold tracking-tight">SiteSentry</h1>
-              <p className="text-xs text-slate-300">
-                Construction Site Intelligence &amp; Material Verification
-              </p>
-            </div>
-          </div>
-          <span className="rounded border border-slate-500/50 bg-slate-800/70 px-2.5 py-1 text-xs font-medium text-slate-200">
-            Phase 0 Foundation
-          </span>
+    <AppShell>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Delivery verification dashboard
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Live state from the SiteSentry API — every number below reflects stored inspections.
+          </p>
         </div>
-      </header>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void load()}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+            Refresh
+          </button>
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#0f2942] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#17395a]"
+          >
+            Manage projects
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                System Connectivity &amp; Backend Health
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Live status from{" "}
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-800">
-                  {getApiBaseUrl()}/health
-                </code>
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void loadHealth()}
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-              Refresh Status
-            </button>
+      {loading ? <LoadingBlock label="Loading projects and inspections…" /> : null}
+      {!loading && error ? <ErrorBlock message={error} onRetry={() => void load()} /> : null}
+
+      {!loading && !error ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricCard
+              label="Projects"
+              value={projects.length}
+              detail="Active project containers"
+              icon={<FolderKanban className="h-4 w-4" aria-hidden="true" />}
+              tone="border-slate-200 bg-white text-slate-900"
+            />
+            <MetricCard
+              label="Inspections"
+              value={inspections.length}
+              detail="Delivery verification sessions"
+              icon={<ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
+              tone="border-slate-200 bg-white text-slate-900"
+            />
+            <MetricCard
+              label="Awaiting review"
+              value={needingReview}
+              detail="Findings needing a human decision"
+              icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
+              tone="border-amber-200 bg-amber-50 text-amber-900"
+            />
+            <MetricCard
+              label="Mismatched findings"
+              value={mismatchFindings}
+              detail={`${completed} inspection(s) completed`}
+              icon={<Scale className="h-4 w-4" aria-hidden="true" />}
+              tone="border-red-200 bg-red-50 text-red-900"
+            />
           </div>
 
-          <div className="mt-5">
-            {loading && (
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                Checking backend service status...
+          <Panel
+            title="Recent inspections"
+            description="Ordered by last update. Findings and statuses are read back from storage."
+          >
+            {recent.length === 0 ? (
+              <EmptyBlock
+                title="No inspections yet"
+                description="Create a project, then start an inspection to upload a purchase order and site photographs."
+                action={
+                  <Link
+                    href="/projects"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0f2942] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#17395a]"
+                  >
+                    Create a project
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                      <th className="py-2 pr-4 font-medium">Inspection</th>
+                      <th className="py-2 pr-4 font-medium">Project</th>
+                      <th className="py-2 pr-4 font-medium">Status</th>
+                      <th className="py-2 pr-4 font-medium">Findings</th>
+                      <th className="py-2 pr-4 font-medium">Updated</th>
+                      <th className="py-2 font-medium" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recent.map((inspection) => {
+                      const reviewRequired = inspection.findings.filter(
+                        (finding) => finding.requires_human_review,
+                      ).length;
+                      return (
+                        <tr key={inspection.inspection_id} className="border-b border-slate-100">
+                          <td className="py-3 pr-4">
+                            <p className="font-medium text-slate-900">{inspection.title}</p>
+                            <p className="text-xs text-slate-500">
+                              PO {inspection.purchase_order_ref ?? "—"}
+                            </p>
+                          </td>
+                          <td className="py-3 pr-4 text-slate-700">
+                            {projectNames.get(inspection.project_id) ?? inspection.project_id}
+                          </td>
+                          <td className="py-3 pr-4">
+                            <InspectionStatusBadge value={inspection.status} />
+                          </td>
+                          <td className="py-3 pr-4 text-slate-700">
+                            {inspection.findings.length}
+                            {reviewRequired > 0 ? (
+                              <span className="ml-1 text-xs text-amber-700">
+                                ({reviewRequired} review)
+                              </span>
+                            ) : null}
+                          </td>
+                          <td className="py-3 pr-4 text-xs text-slate-500">
+                            {formatDateTime(inspection.updated_at)}
+                          </td>
+                          <td className="py-3 text-right">
+                            <Link
+                              href={`/inspections/${inspection.inspection_id}`}
+                              className="text-sm font-medium text-sky-700 hover:text-sky-900"
+                            >
+                              Open
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
+          </Panel>
 
-            {!loading && error && (
-              <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-                <div>
-                  <p className="font-medium">Backend unreachable</p>
-                  <p className="mt-1 text-red-700">{error}</p>
-                  <p className="mt-2 text-xs text-red-600">
-                    Ensure the FastAPI server is running on {getApiBaseUrl()}.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {!loading && health && (
+          <Panel
+            title="System status"
+            description="Reported by GET /health on the backend."
+          >
+            {health ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-md border border-emerald-200 bg-emerald-50/70 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium uppercase tracking-wide text-emerald-800">
-                      API Status
-                    </span>
-                    <Server className="h-4 w-4 text-emerald-700" />
-                  </div>
-                  <p className="mt-2 text-lg font-semibold text-emerald-950 uppercase">
-                    {health.status}
-                  </p>
-                  <p className="mt-1 text-xs text-emerald-800">
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Environment</p>
+                  <p className="mt-1 text-sm font-medium text-slate-900">{health.environment}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
                     {health.service} v{health.version}
                   </p>
                 </div>
-
-                <div className="rounded-md border border-slate-200 bg-slate-50 p-4">
-                  <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Environment
-                  </span>
-                  <p className="mt-2 text-lg font-semibold text-slate-900">
-                    {health.environment}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Checked {new Date(health.timestamp).toLocaleTimeString()}
-                  </p>
-                </div>
-
-                <div className="rounded-md border border-slate-200 bg-slate-50 p-4">
-                  <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                    AI Provider
-                  </span>
-                  <p className="mt-2 text-lg font-semibold text-slate-900">
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">AI provider</p>
+                  <p className="mt-1 text-sm font-medium text-slate-900">
                     {health.ai_provider.provider_name}
                   </p>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Mode: {health.ai_provider.mode} (
-                    {health.ai_provider.ready ? "ready" : "not ready"})
+                  <p className="mt-0.5 text-xs text-slate-500">{health.ai_provider.mode}</p>
+                </div>
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Provider ready</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-slate-900">
+                    {health.ai_provider.ready ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-red-600" aria-hidden="true" />
+                    )}
+                    {health.ai_provider.ready ? "Yes" : "No"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {health.ai_provider.detail ?? "No detail reported"}
                   </p>
                 </div>
-
-                <div className="rounded-md border border-amber-200 bg-amber-50/70 p-4">
-                  <span className="text-xs font-medium uppercase tracking-wide text-amber-800">
-                    Workflow Status
-                  </span>
-                  <p className="mt-2 text-lg font-semibold text-amber-950">
-                    Phase 0 Starter
+                <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Last health check</p>
+                  <p className="mt-1 text-sm font-medium text-slate-900">
+                    {formatDateTime(health.timestamp)}
                   </p>
-                  <p className="mt-1 text-xs text-amber-800">
-                    Inspection endpoints unlock in Phases 1–5
-                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">Status: {health.status}</p>
                 </div>
               </div>
+            ) : (
+              <EmptyBlock title="Health data unavailable" />
             )}
-          </div>
-        </section>
-
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
-            Delivery Verification Architecture (Roadmap)
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Planned workflow modules to reconcile physical site observations against digital records.
-          </p>
-
-          <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-md border border-slate-200 p-4">
-              <FileSearch className="h-5 w-5 text-[#0f2942]" />
-              <h3 className="mt-3 text-sm font-semibold text-slate-900">
-                1. Document Intelligence
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Extract purchase orders, delivery challans, and specifications with page-level provenance (Phase 2).
-              </p>
-            </div>
-
-            <div className="rounded-md border border-slate-200 p-4">
-              <Camera className="h-5 w-5 text-[#0f2942]" />
-              <h3 className="mt-3 text-sm font-semibold text-slate-900">
-                2. Visual Intelligence
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Inspect equipment labels, quantities, and packaging condition from site photos (Phase 3).
-              </p>
-            </div>
-
-            <div className="rounded-md border border-slate-200 p-4">
-              <Scale className="h-5 w-5 text-[#0f2942]" />
-              <h3 className="mt-3 text-sm font-semibold text-slate-900">
-                3. Deterministic Reconciliation
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Compare expected vs. observed attributes in Python without LLM guesswork (Phase 4).
-              </p>
-            </div>
-
-            <div className="rounded-md border border-slate-200 p-4">
-              <UserCheck className="h-5 w-5 text-[#0f2942]" />
-              <h3 className="mt-3 text-sm font-semibold text-slate-900">
-                4. Evidence &amp; Human Review
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Escalate uncertain or mismatched findings for explicit human approval (Phases 5–6).
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
+          </Panel>
+        </div>
+      ) : null}
+    </AppShell>
   );
 }

@@ -64,11 +64,12 @@ SiteSentry is designed to be:
 
 ## Layer Responsibilities
 
-### Layer 1: Frontend (`frontend/`)
-- Next.js App Router with strict TypeScript.
-- Enterprise industrial UI (neutral light/navy palette, clear status indicators: verified, probable, uncertain, mismatch).
-- Never fabricates results or renders sample findings as live output.
-- Communicates with the backend via typed API clients configured through `NEXT_PUBLIC_API_BASE_URL`.
+### Layer 1: Frontend (`frontend/` — Phase 6, implemented)
+- Next.js App Router with strict TypeScript and Tailwind CSS; no component library dependency.
+- Routes: dashboard (`/`), projects (`/projects`), project detail, new inspection, and the inspection workspace (`/inspections/[id]`).
+- The workspace covers the full workflow: evidence uploads with extraction/warning feedback, stored artifacts, observations, findings table, evidence viewer (page numbers, image regions, OCR text, confidence), and human review.
+- Every value is rendered from live API responses; there are no hardcoded findings or invented metrics. Loading, error, empty, and duplicate-upload (409) states are explicit.
+- Communicates with the backend via a typed API client configured through `NEXT_PUBLIC_API_BASE_URL`.
 
 ### Layer 2: Backend API (`backend/app/api/`)
 - FastAPI application with Pydantic v2 validation and consistent JSON error envelopes.

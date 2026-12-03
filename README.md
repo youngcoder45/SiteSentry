@@ -92,7 +92,7 @@ See [docs/architecture.md](docs/architecture.md) for the 8-layer system design a
 | **Phase 3** | Visual intelligence (image validation, preprocessing, OCR, multimodal extraction) | **Completed** |
 | **Phase 4** | Deterministic reconciliation and contextual findings engine | **Completed** |
 | **Phase 5** | Inspection workflow, SQLite persistence, retry/idempotency, human review | **Completed** |
-| **Phase 6** | Full enterprise frontend dashboard and evidence viewer | Planned |
+| **Phase 6** | Full enterprise frontend dashboard and evidence viewer | **Completed** |
 | **Phase 7** | MCP server integration and external client verification | Planned |
 | **Phase 8** | 15+ synthetic scenarios, evaluation metrics, end-to-end prototype | Planned |
 
@@ -174,9 +174,9 @@ npm run dev
 
 ## Project Status
 
-**Current Stage:** Phase 5 complete.
+**Current Stage:** Phase 6 complete.
 
-Implemented through Phase 5:
+Implemented through Phase 6:
 - Monorepo layout (`backend/`, `frontend/`, `mcp/`, `dataset/`, `docs/`, `tests/`)
 - Architecture, roadmap, and data-contract documentation with canonical JSON example
 - FastAPI backend with structured settings, health endpoint (`GET /health`), document extraction endpoint (`POST /api/documents/extract`), and pluggable AI providers (`MockAIProvider` and `GeminiAIProvider`)
@@ -185,8 +185,10 @@ Implemented through Phase 5:
 - Visual intelligence pipeline (`POST /api/images/analyze`): photograph validation, Pillow preprocessing, label OCR, deterministic label parsing, multimodal extraction through `MockAIProvider`/`GeminiAIProvider`, and image `Evidence` with explicit quantity-verification bounds
 - Deterministic reconciliation engine (`backend/app/services/reconciliation/`): normalized exact comparisons for model, manufacturer, quantity, and destination; serial-deduplicated unit counts across photographs; purchase-order vs. delivery-challan conflict detection; findings that always carry evidence and escalate any uncertain or mismatched state to human review
 - Inspection workflow backed by SQLAlchemy/SQLite (`backend/app/repositories/`): project and inspection endpoints, document/photograph uploads with local file storage, deterministic analysis, stored reports, and human review that drives `needs_review` → `completed`
+- Enterprise dashboard (`frontend/`): overview metrics, projects and project detail, inspection creation, document/photograph uploads, findings table, evidence viewer, and human review actions — rendered entirely from live API responses
 - Next.js TypeScript frontend starter displaying live backend connectivity status
 - Automated tests covering health/config, providers, domain schemas, PDF/OCR ingestion, document extraction, photograph validation/preprocessing, label parsing, visual-analysis bounds, and both extraction APIs
 
-Not yet implemented (scheduled for Phases 6–8):
-- Full inspection UI workflow and MCP tools
+Not yet implemented (scheduled for Phases 7–8):
+- MCP server tools and external MCP client verification
+- Synthetic 15+ scenario dataset, evaluation metrics, and a reproducible end-to-end demo

@@ -228,6 +228,67 @@ export interface InspectionReport {
   generated_at: string;
 }
 
+export interface PageText {
+  page_number: number;
+  text: string;
+  used_ocr: boolean;
+  ocr_confidence: number | null;
+  warnings: string[];
+}
+
+export interface DocumentExtractionResponse {
+  document: Document;
+  pages: PageText[];
+  observations: Observation[];
+  warnings: string[];
+}
+
+export interface ImagePreprocessingInfo {
+  width_px: number;
+  height_px: number;
+  source_format: string;
+  resized: boolean;
+  low_resolution: boolean;
+  ocr_used: boolean;
+  ocr_confidence: number | null;
+}
+
+export interface ImageAnalysisResponse {
+  image: Image;
+  observation: Observation;
+  preprocessing: ImagePreprocessingInfo;
+  label_text: string | null;
+  warnings: string[];
+}
+
+export interface InspectionDetail {
+  inspection: Inspection;
+  documents: Document[];
+  images: Image[];
+  summary: InspectionSummary;
+}
+
+export interface ProjectCreateInput {
+  name: string;
+  code: string;
+  site_location?: string | null;
+  description?: string | null;
+}
+
+export interface InspectionCreateInput {
+  project_id: string;
+  title: string;
+  purchase_order_ref?: string | null;
+}
+
+export interface ReviewCreateInput {
+  finding_id: string;
+  reviewer_id: string;
+  decision: ReviewDecision;
+  rationale?: string | null;
+  override_value?: string | null;
+}
+
 export interface ProviderHealth {
   provider_name: string;
   mode: string;

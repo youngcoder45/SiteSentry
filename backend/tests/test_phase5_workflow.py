@@ -189,6 +189,9 @@ def test_inspection_requires_existing_project(tmp_path: Path) -> None:
     ).json()
     assert [item["inspection_id"] for item in listed] == [inspection["inspection_id"]]
 
+    global_list = client.get("/api/inspections").json()
+    assert [item["inspection_id"] for item in global_list] == [inspection["inspection_id"]]
+
 
 def test_document_upload_persists_artifact_observations_and_file(tmp_path: Path) -> None:
     client, settings = _client(tmp_path)

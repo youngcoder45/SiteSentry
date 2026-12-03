@@ -80,6 +80,12 @@ class InspectionRepository:
         ).all()
         return [self._build(row) for row in rows]
 
+    def list_all(self) -> list[Inspection]:
+        rows = self._session.scalars(
+            select(InspectionRow).order_by(InspectionRow.updated_at.desc())
+        ).all()
+        return [self._build(row) for row in rows]
+
     def set_status(
         self,
         inspection_id: str,

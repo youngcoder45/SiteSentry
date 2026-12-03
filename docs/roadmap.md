@@ -67,13 +67,21 @@ Development is strictly phase-gated across 8 phases. Each phase must produce wor
 
 ---
 
-## Phase 6 — Frontend Dashboard (Next)
+## Phase 6 — Frontend Dashboard (Completed)
 - **Objective:** Enterprise construction-tech UI covering projects, uploads, inspection status, findings table, evidence viewer, and human review actions.
-- **Acceptance Criteria:** Complete delivery verification workflow executable entirely through the UI using live backend responses.
+- **Deliverables:**
+  - Dashboard with real counts (projects, inspections, awaiting review, mismatched findings), recent inspections, and `/health` provider status
+  - Projects list with create form (409 duplicate-code handling) and project detail with inspection history
+  - New-inspection page that routes straight into the workspace
+  - Inspection workspace: document and photograph uploads with extracted/warning feedback, artifact lists, observations table, findings table, evidence viewer (page numbers, image regions, OCR text, confidence), and human review form with rationale enforcement
+  - Typed API client (`frontend/src/lib/api.ts`) covering every Phase 5 endpoint, with API error envelopes surfaced in the UI
+  - Shared UI primitives for certainty/severity/status/review badges, panels, loading, error, and empty states
+  - `GET /api/inspections` now supports a global listing for the dashboard
+- **Acceptance Criteria:** The delivery verification workflow can be completed through the UI using live backend responses; no metrics or findings are hardcoded.
 
 ---
 
-## Phase 7 — MCP Integration
+## Phase 7 — MCP Integration (Next)
 - **Objective:** Expose SiteSentry tools (`create_inspection`, `analyze_delivery`, `get_inspection_report`, `get_inspection_evidence`, `submit_human_review`) via the official Python MCP SDK.
 - **Acceptance Criteria:** External MCP client executes a full tool workflow and retrieves structured findings with evidence references.
 

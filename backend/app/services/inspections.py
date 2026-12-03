@@ -153,7 +153,7 @@ class InspectionWorkflowService:
 
     def list_inspections(self, project_id: str | None = None) -> list[Inspection]:
         if project_id is None:
-            return []
+            return self._inspections.list_all()
         self.get_project(project_id)
         return self._inspections.list_for_project(project_id)
 
