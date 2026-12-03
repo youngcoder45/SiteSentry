@@ -1,0 +1,69 @@
+# SiteSentry Development Roadmap
+
+Development is strictly phase-gated across 8 phases. Each phase must produce working code, tests, documentation updates, and an explicit review of limitations before advancing.
+
+---
+
+## Phase 0 — Repository Foundation and Architecture (Completed)
+- **Objective:** Establish a clean, runnable monorepo ready for incremental AI and product development.
+- **Deliverables:**
+  - Monorepo directories (`backend/`, `frontend/`, `mcp/`, `dataset/`, `docs/`, `tests/`)
+  - Root `README.md`, `.gitignore`, `.env.example`
+  - Architecture, roadmap, and data-contracts docs
+  - Runnable FastAPI backend with `GET /health`, settings management, AI provider base/mock interface, and Phase 1 schema foundation
+  - Runnable Next.js TypeScript frontend with live backend health check
+  - Initial unit tests
+- **Acceptance Criteria:** Backend starts, `/health` responds, frontend starts and renders live status, tests pass.
+
+---
+
+## Phase 1 — Data Contracts and Domain Modeling (Completed)
+- **Objective:** Finalize Pydantic v2 domain models and JSON serialization contracts.
+- **Key Entities:** `Project`, `Equipment`, `Document`, `Image`, `Inspection`, `Observation`, `Evidence`, `Finding`, `HumanReview` (plus `ImageRegion`, `InspectionSummary`, `InspectionReport`).
+- **Acceptance Criteria:** Valid records pass, invalid inputs fail with clear errors, canonical JSON example exists (`docs/examples/switchgear_delivery_inspection.json`), unit tests cover all entities and edge cases.
+
+---
+
+## Phase 2 — Document Intelligence
+- **Objective:** Parse PDFs (native text + scanned OCR fallback) into structured expected records with page-level provenance.
+- **Targets:** Purchase Orders, Delivery Challans, Equipment Specifications.
+- **Acceptance Criteria:** Uploading a sample PO returns structured equipment expectations with page references and raw citations.
+
+---
+
+## Phase 3 — Visual Intelligence
+- **Objective:** Process site photographs using validation, preprocessing, OCR, and multimodal extraction behind `AIProvider`.
+- **Targets:** Manufacturer, model number, serial number (when readable), observable quantity, visible packaging damage, image references.
+- **Acceptance Criteria:** Uploading a sample photograph returns structured observations with confidence scores and explicit `unknown` states when unreadable.
+
+---
+
+## Phase 4 — Reconciliation and Contextual Intelligence
+- **Objective:** Deterministic Python comparison between expected records and physical observations.
+- **Capabilities:** Match verification, quantity mismatch, model/manufacturer mismatch, conflicting documents, insufficient visual evidence, unreadable label escalation.
+- **Acceptance Criteria:** 10 expected vs. 9 observed generates a quantity discrepancy; unreadable label produces `uncertain` / human review rather than a fabricated mismatch.
+
+---
+
+## Phase 5 — Inspection Workflow and Backend Persistence
+- **Objective:** End-to-end API endpoints backed by SQLite repositories and safe file storage.
+- **Endpoints:** `/api/projects`, `/api/inspections`, `/analyze`, `/report`, `/review`.
+- **Acceptance Criteria:** Inspections persist across backend restarts; interrupted runs can be inspected/retried safely without duplicating findings.
+
+---
+
+## Phase 6 — Frontend Dashboard
+- **Objective:** Enterprise construction-tech UI covering projects, uploads, inspection status, findings table, evidence viewer, and human review actions.
+- **Acceptance Criteria:** Complete delivery verification workflow executable entirely through the UI using live backend responses.
+
+---
+
+## Phase 7 — MCP Integration
+- **Objective:** Expose SiteSentry tools (`create_inspection`, `analyze_delivery`, `get_inspection_report`, `get_inspection_evidence`, `submit_human_review`) via the official Python MCP SDK.
+- **Acceptance Criteria:** External MCP client executes a full tool workflow and retrieves structured findings with evidence references.
+
+---
+
+## Phase 8 — Testing, Evaluation and First Working Prototype
+- **Objective:** Build at least 15 synthetic construction delivery scenarios and evaluate accuracy, false-positive rate, evidence completeness, latency, and estimated cost.
+- **Acceptance Criteria:** Reproducible end-to-end demo across UI, REST API, and MCP.

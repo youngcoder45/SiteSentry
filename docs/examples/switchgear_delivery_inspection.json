@@ -1,0 +1,270 @@
+{
+  "project": {
+    "project_id": "proj_dc001a2b3c4d",
+    "name": "Data Center Campus A",
+    "code": "DC-CAMPUS-A",
+    "site_location": "Building A, North Zone",
+    "description": "Electrical switchgear procurement and delivery verification",
+    "status": "active",
+    "created_at": "2026-12-01T09:00:00Z",
+    "updated_at": "2026-12-01T09:00:00Z"
+  },
+  "documents": [
+    {
+      "document_id": "doc_po001a2b3c4d",
+      "project_id": "proj_dc001a2b3c4d",
+      "inspection_id": "insp_001a2b3c4d5e",
+      "source_type": "purchase_order",
+      "filename": "PO-001_switchgear.pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 184320,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "page_count": 2,
+      "storage_key": "projects/proj_dc001a2b3c4d/documents/doc_po001a2b3c4d.pdf",
+      "parse_status": "processed",
+      "uploaded_at": "2026-12-03T08:30:00Z"
+    }
+  ],
+  "images": [
+    {
+      "image_id": "img_bay001a2b3c4",
+      "project_id": "proj_dc001a2b3c4d",
+      "inspection_id": "insp_001a2b3c4d5e",
+      "source_type": "photograph",
+      "filename": "switchgear_delivery_bay2.jpg",
+      "mime_type": "image/jpeg",
+      "file_size_bytes": 2450120,
+      "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+      "width_px": 1920,
+      "height_px": 1080,
+      "capture_timestamp": "2026-12-03T08:25:00Z",
+      "location_hint": "Loading Bay 2",
+      "storage_key": "projects/proj_dc001a2b3c4d/images/img_bay001a2b3c4.jpg",
+      "analysis_status": "processed",
+      "uploaded_at": "2026-12-03T08:31:00Z"
+    }
+  ],
+  "inspection": {
+    "inspection_id": "insp_001a2b3c4d5e",
+    "project_id": "proj_dc001a2b3c4d",
+    "title": "PO-001 Switchgear Delivery Verification",
+    "purchase_order_ref": "PO-001",
+    "status": "needs_review",
+    "document_ids": [
+      "doc_po001a2b3c4d"
+    ],
+    "image_ids": [
+      "img_bay001a2b3c4"
+    ],
+    "observations": [
+      {
+        "observation_id": "obs_po001a2b3c4d",
+        "inspection_id": "insp_001a2b3c4d5e",
+        "source_id": "doc_po001a2b3c4d",
+        "source_type": "purchase_order",
+        "observation_role": "expected_record",
+        "equipment": {
+          "equipment_id": "eq_po001a2b3c4d",
+          "project_id": "proj_dc001a2b3c4d",
+          "name": "Low-Voltage Electrical Switchgear",
+          "category": "switchgear",
+          "manufacturer": "Example Electric",
+          "model_number": "SWG-480-A",
+          "serial_number": null,
+          "quantity": 10,
+          "unit": "units",
+          "destination": "Building A, Floor 3",
+          "purchase_order_ref": "PO-001",
+          "expected_delivery_date": "2026-12-10",
+          "specifications": {
+            "voltage_rating": "480V"
+          }
+        },
+        "observed_condition": "unknown",
+        "quantity_is_sufficiently_observable": null,
+        "extraction_confidence": 0.98,
+        "field_confidences": {
+          "manufacturer": 0.99,
+          "model_number": 0.98,
+          "quantity": 0.99
+        },
+        "evidence": [
+          {
+            "evidence_id": "ev_po_line1",
+            "source_id": "doc_po001a2b3c4d",
+            "source_type": "purchase_order",
+            "page_number": 1,
+            "region": null,
+            "attribute_name": "line_item",
+            "extracted_text": "Example Electric SWG-480-A | Qty: 10 units | Dest: Building A, Floor 3",
+            "extraction_confidence": 0.98,
+            "notes": null,
+            "created_at": "2026-12-03T08:32:00Z"
+          }
+        ],
+        "provider_name": "mock",
+        "model_id": "mock-v0",
+        "warnings": [],
+        "created_at": "2026-12-03T08:32:00Z"
+      },
+      {
+        "observation_id": "obs_img001a2b3c4",
+        "inspection_id": "insp_001a2b3c4d5e",
+        "source_id": "img_bay001a2b3c4",
+        "source_type": "photograph",
+        "observation_role": "physical_observation",
+        "equipment": {
+          "equipment_id": "eq_img001a2b3c4",
+          "project_id": "proj_dc001a2b3c4d",
+          "name": "Electrical Switchgear Crate",
+          "category": "switchgear",
+          "manufacturer": "Example Electric",
+          "model_number": "SWG-480-A",
+          "serial_number": null,
+          "quantity": 9,
+          "unit": "units",
+          "destination": null,
+          "purchase_order_ref": null,
+          "expected_delivery_date": null,
+          "specifications": {}
+        },
+        "observed_condition": "intact",
+        "quantity_is_sufficiently_observable": true,
+        "extraction_confidence": 0.91,
+        "field_confidences": {
+          "manufacturer": 0.92,
+          "model_number": 0.94,
+          "quantity": 0.89
+        },
+        "evidence": [
+          {
+            "evidence_id": "ev_img_label1",
+            "source_id": "img_bay001a2b3c4",
+            "source_type": "photograph",
+            "page_number": null,
+            "region": {
+              "x": 0.15,
+              "y": 0.25,
+              "width": 0.3,
+              "height": 0.2,
+              "label": "equipment_nameplate"
+            },
+            "attribute_name": "model_number",
+            "extracted_text": "EXAMPLE ELECTRIC MODEL SWG-480-A",
+            "extraction_confidence": 0.94,
+            "notes": "9 wrapped switchgear units visible in staging bay",
+            "created_at": "2026-12-03T08:32:10Z"
+          }
+        ],
+        "provider_name": "mock",
+        "model_id": "mock-v0",
+        "warnings": [],
+        "created_at": "2026-12-03T08:32:10Z"
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "fnd_model001",
+        "inspection_id": "insp_001a2b3c4d5e",
+        "finding_type": "exact_match",
+        "attribute": "model_number",
+        "expected_value": "SWG-480-A",
+        "observed_value": "SWG-480-A",
+        "certainty": "verified",
+        "severity": "info",
+        "extraction_confidence": 0.94,
+        "requires_human_review": false,
+        "summary": "Observed equipment nameplate matches expected model SWG-480-A.",
+        "evidence": [
+          {
+            "evidence_id": "ev_po_line1",
+            "source_id": "doc_po001a2b3c4d",
+            "source_type": "purchase_order",
+            "page_number": 1,
+            "region": null,
+            "attribute_name": "model_number",
+            "extracted_text": "SWG-480-A",
+            "extraction_confidence": 0.98,
+            "notes": null,
+            "created_at": "2026-12-03T08:32:00Z"
+          },
+          {
+            "evidence_id": "ev_img_label1",
+            "source_id": "img_bay001a2b3c4",
+            "source_type": "photograph",
+            "page_number": null,
+            "region": {
+              "x": 0.15,
+              "y": 0.25,
+              "width": 0.3,
+              "height": 0.2,
+              "label": "equipment_nameplate"
+            },
+            "attribute_name": "model_number",
+            "extracted_text": "EXAMPLE ELECTRIC MODEL SWG-480-A",
+            "extraction_confidence": 0.94,
+            "notes": null,
+            "created_at": "2026-12-03T08:32:10Z"
+          }
+        ],
+        "created_at": "2026-12-03T08:32:15Z"
+      },
+      {
+        "finding_id": "fnd_qty001",
+        "inspection_id": "insp_001a2b3c4d5e",
+        "finding_type": "quantity_mismatch",
+        "attribute": "quantity",
+        "expected_value": "10",
+        "observed_value": "9",
+        "certainty": "mismatch",
+        "severity": "critical",
+        "extraction_confidence": 0.89,
+        "requires_human_review": true,
+        "summary": "PO-001 expects 10 units, while staging bay photograph shows 9 units.",
+        "evidence": [
+          {
+            "evidence_id": "ev_po_line1",
+            "source_id": "doc_po001a2b3c4d",
+            "source_type": "purchase_order",
+            "page_number": 1,
+            "region": null,
+            "attribute_name": "quantity",
+            "extracted_text": "Qty: 10 units",
+            "extraction_confidence": 0.99,
+            "notes": null,
+            "created_at": "2026-12-03T08:32:00Z"
+          },
+          {
+            "evidence_id": "ev_img_label1",
+            "source_id": "img_bay001a2b3c4",
+            "source_type": "photograph",
+            "page_number": null,
+            "region": null,
+            "attribute_name": "quantity",
+            "extracted_text": null,
+            "extraction_confidence": 0.89,
+            "notes": "9 wrapped switchgear units visible in staging bay",
+            "created_at": "2026-12-03T08:32:10Z"
+          }
+        ],
+        "created_at": "2026-12-03T08:32:15Z"
+      }
+    ],
+    "reviews": [
+      {
+        "review_id": "rev_001a2b3c4d5e",
+        "inspection_id": "insp_001a2b3c4d5e",
+        "finding_id": "fnd_qty001",
+        "decision": "needs_followup",
+        "reviewer_id": "eng_wh_01",
+        "rationale": "Confirmed 9 units in bay 2; carrier manifest requested for missing 10th unit.",
+        "override_value": null,
+        "reviewed_at": "2026-12-03T08:40:00Z"
+      }
+    ],
+    "error_message": null,
+    "created_at": "2026-12-03T08:30:00Z",
+    "updated_at": "2026-12-03T08:40:00Z",
+    "completed_at": null
+  }
+}

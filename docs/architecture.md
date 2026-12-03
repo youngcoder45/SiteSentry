@@ -1,0 +1,115 @@
+# SiteSentry System Architecture
+
+## Architectural Goals
+
+SiteSentry is designed to be:
+1. **Evidence-backed:** Every claim links to an exact source artifact, page, or visual observation.
+2. **Deterministic where decisions matter:** AI extracts structured observations; deterministic Python code performs comparisons and discrepancy classification.
+3. **Provider-agnostic:** Multimodal model calls sit behind an explicit provider interface (`mock`, `gemini`, etc.) with validation, timeouts, and structured error handling.
+4. **Hardware-conscious:** Runs smoothly on CPU-only Linux developer machines (e.g., Intel Core Ultra / 24 GB RAM) with optional cloud multimodal inference.
+5. **Incrementally extensible:** Clean layer boundaries allow Phase 1–8 capabilities and future voice/site-tracking modules without rewriting core logic.
+
+---
+
+## Eight Logical Layers
+
+```text
++-------------------------------------------------------------------+
+| Layer 1: Frontend (Next.js, TypeScript, Tailwind)                 |
+|   Projects | Uploads | Inspection Status | Evidence | Review      |
++-------------------------------------------------------------------+
+                 | HTTP / JSON                   ^
+                 v                               |
++-----------------------------------+   +---------------------------+
+| Layer 2: Backend API (FastAPI)    |   | Layer 8: MCP Server       |
+|   Validation, Files, Orchestration|   |   Structured Agent Tools  |
++-----------------------------------+   +---------------------------+
+                 |                               |
+                 +---------------+---------------+
+                                 v
++-------------------------------------------------------------------+
+| Shared Business & Intelligence Core (backend/app)                 |
+|                                                                   |
+|  +-----------------------------+  +----------------------------+  |
+|  | Layer 3: Document Intel     |  | Layer 4: Visual Intel      |  |
+|  | PDF text, OCR, PO/Challan   |  | Image validation, OCR, VLM |  |
+|  +-----------------------------+  +----------------------------+  |
+|                 |                                |                |
+|                 +---------------+----------------+                |
+|                                 v                                 |
+|  +-------------------------------------------------------------+  |
+|  | Layer 5: Data Normalization (Pydantic v2 Domain Schemas)    |  |
+|  +-------------------------------------------------------------+  |
+|                                 |                                 |
+|                                 v                                 |
+|  +-------------------------------------------------------------+  |
+|  | Layer 6: Deterministic Reconciliation Engine                |  |
+|  | Expected vs. Observed comparison, discrepancy detection     |  |
+|  +-------------------------------------------------------------+  |
+|                                 |                                 |
+|                                 v                                 |
+|  +-------------------------------------------------------------+  |
+|  | Layer 7: Evidence & Confidence Engine                       |  |
+|  | Source provenance, certainty separation, human escalation   |  |
+|  +-------------------------------------------------------------+  |
++-------------------------------------------------------------------+
+                                 |
+                                 v
++-------------------------------------------------------------------+
+| Persistence Layer (SQLite via Repository Pattern + File Storage)  |
++-------------------------------------------------------------------+
+```
+
+---
+
+## Layer Responsibilities
+
+### Layer 1: Frontend (`frontend/`)
+- Next.js App Router with strict TypeScript.
+- Enterprise industrial UI (neutral light/navy palette, clear status indicators: verified, probable, uncertain, mismatch).
+- Never fabricates results or renders sample findings as live output.
+- Communicates with the backend via typed API clients configured through `NEXT_PUBLIC_API_BASE_URL`.
+
+### Layer 2: Backend API (`backend/app/api/`)
+- FastAPI application with Pydantic v2 validation and consistent JSON error envelopes.
+- Handles project/inspection lifecycle, file upload validation (MIME type, size limits, safe filenames), and inspection orchestration.
+- Never exposes internal filesystem paths or secrets to clients.
+
+### Layer 3: Document Intelligence (`backend/app/services/documents/` — Phase 2)
+- Extracts native PDF text using PyMuPDF and falls back to OCR for scanned pages.
+- Parses purchase orders, delivery challans, and equipment specifications.
+- Preserves page numbers and raw snippet citations for every extracted attribute.
+
+### Layer 4: Visual Intelligence (`backend/app/services/vision/` — Phase 3)
+- Validates and optionally preprocesses site photographs (OpenCV).
+- Combines OCR for equipment nameplates/labels with multimodal VLM extraction through the AI provider abstraction.
+- Explicitly enforces epistemic bounds: e.g., a single close-up photo cannot prove total delivery quantity.
+
+### Layer 5: Data Normalization (`backend/app/schemas/`)
+- Common typed schemas (`Project`, `Equipment`, `Document`, `Image`, `Inspection`, `Observation`, `Evidence`, `Finding`, `HumanReview`).
+- Normalizes vendor names, model strings, units, and uncertainty states without discarding raw extracted values.
+
+### Layer 6: Reconciliation Engine (`backend/app/services/reconciliation/` — Phase 4)
+- Pure Python deterministic comparison rules.
+- Compares expected attributes (from PO/spec/challan) against observed attributes (from site photos/OCR).
+- Detects quantity discrepancies, model/manufacturer mismatches, conflicting documents, missing evidence, and unreadable labels.
+
+### Layer 7: Evidence & Confidence Engine
+- Keeps **extraction confidence** (how clearly an OCR/VLM read a field) separate from **decision certainty** (`verified`, `probable`, `uncertain`, `mismatch`, `missing_evidence`, `conflicting_evidence`).
+- Avoids naive score averaging across unrelated fields.
+- Flags low-confidence or conflicting findings for human review.
+
+### Layer 8: MCP Server (`mcp/` — Phase 7)
+- Built with the official Python MCP SDK.
+- Imports and executes the same underlying backend service layer as the REST API so business rules and provenance never diverge.
+
+---
+
+## AI Provider Abstraction (`backend/app/ai/providers/`)
+
+All multimodal/LLM calls go through `AIProvider`:
+- `base.py`: Abstract interface, structured request/response contracts, error types (`ProviderUnavailableError`, `ProviderTimeoutError`, `MalformedOutputError`).
+- `mock.py`: Deterministic local provider for offline development and automated tests.
+- `gemini.py` (Phases 2–3): Production provider using `GEMINI_API_KEY` with strict timeouts, retry/rate-limit handling, and Pydantic output validation.
+
+Failed extractions raise structured provider errors or return explicit `unknown` states—never silent fallbacks to fabricated findings.
