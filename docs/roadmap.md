@@ -44,15 +44,18 @@ Development is strictly phase-gated across 8 phases. Each phase must produce wor
 
 ---
 
-## Phase 4 — Reconciliation and Contextual Intelligence (Next)
+## Phase 4 — Reconciliation and Contextual Intelligence (Completed)
 - **Objective:** Deterministic Python comparison between expected records and physical observations.
-- **Capabilities:** Match verification, quantity mismatch, model/manufacturer mismatch, conflicting documents, insufficient visual evidence, unreadable label escalation.
-- **Acceptance Criteria:** 10 expected vs. 9 observed generates a quantity discrepancy; unreadable label produces `uncertain` / human review rather than a fabricated mismatch.
-- **Inputs available from earlier phases:** expected/delivery `Observation` records with page evidence (Phase 2) and physical `Observation` records with image evidence and `quantity_is_sufficiently_observable` (Phase 3).
+- **Deliverables:**
+  - `backend/app/services/reconciliation/engine.py` — deterministic comparisons (normalized model/manufacturer/destination, integer quantities), serial-deduplicated unit counts, document-conflict detection, condition findings, and `ReconciliationResult` with an `InspectionSummary`
+  - `Observation.observed_serial_numbers` added so counting is deduplicated across photographs instead of summed
+  - Phase 4 tests including an end-to-end run: PO parsed by Phase 2 + three photographs parsed by Phase 3 → `quantity_mismatch` (10 expected, 9 observed) with page and image evidence
+- **Capabilities:** Match verification, quantity mismatch, model/manufacturer mismatch, conflicting documents, insufficient visual evidence, unreadable label escalation, damaged packaging, destination mismatch.
+- **Acceptance Criteria:** 10 expected vs. 9 observed generates a quantity discrepancy; an unreadable label produces `uncertain` / human review rather than a fabricated mismatch; duplicate photographs do not double-count units.
 
 ---
 
-## Phase 5 — Inspection Workflow and Backend Persistence
+## Phase 5 — Inspection Workflow and Backend Persistence (Next)
 - **Objective:** End-to-end API endpoints backed by SQLite repositories and safe file storage.
 - **Endpoints:** `/api/projects`, `/api/inspections`, `/analyze`, `/report`, `/review`.
 - **Acceptance Criteria:** Inspections persist across backend restarts; interrupted runs can be inspected/retried safely without duplicating findings.

@@ -150,6 +150,7 @@ export interface Observation {
   observation_role: ObservationRole;
   equipment: Equipment;
   observed_condition: ConditionStatus;
+  observed_serial_numbers: string[];
   quantity_is_sufficiently_observable: boolean | null;
   extraction_confidence: number | null;
   field_confidences: Record<string, number>;

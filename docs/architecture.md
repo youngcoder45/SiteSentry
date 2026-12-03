@@ -96,10 +96,12 @@ SiteSentry is designed to be:
 - Common typed schemas (`Project`, `Equipment`, `Document`, `Image`, `Inspection`, `Observation`, `Evidence`, `Finding`, `HumanReview`).
 - Normalizes vendor names, model strings, units, and uncertainty states without discarding raw extracted values.
 
-### Layer 6: Reconciliation Engine (`backend/app/services/reconciliation/` — Phase 4)
-- Pure Python deterministic comparison rules.
-- Compares expected attributes (from PO/spec/challan) against observed attributes (from site photos/OCR).
-- Detects quantity discrepancies, model/manufacturer mismatches, conflicting documents, missing evidence, and unreadable labels.
+### Layer 6: Reconciliation Engine (`backend/app/services/reconciliation/` — Phase 4, implemented)
+- Pure Python deterministic comparison rules; no model decides whether two records match.
+- Compares expected attributes (from PO/spec) against delivery records (challan) and physical observations (photos/OCR), normalizing case and punctuation before exact comparison.
+- Detects quantity discrepancies, model/manufacturer/destination mismatches, conflicting documents, missing expected records or photographs, damaged packaging, and unreadable labels.
+- Counts units from **distinct serial numbers** across photographs marked sufficiently observable, so duplicate photos cannot inflate the count; a single-unit close-up yields `insufficient_visual_evidence` instead of a false quantity mismatch.
+- Only attributes the documents actually state are reconciled; absent expectations are not treated as discrepancies.
 
 ### Layer 7: Evidence & Confidence Engine
 - Keeps **extraction confidence** (how clearly an OCR/VLM read a field) separate from **decision certainty** (`verified`, `probable`, `uncertain`, `mismatch`, `missing_evidence`, `conflicting_evidence`).

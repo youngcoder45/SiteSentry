@@ -331,6 +331,7 @@ def _build_observation(
         observation_role=ObservationRole.PHYSICAL_OBSERVATION,
         equipment=equipment,
         observed_condition=visual.observed_condition,
+        observed_serial_numbers=serials,
         quantity_is_sufficiently_observable=quantity_observable,
         extraction_confidence=extraction_confidence,
         field_confidences=field_confidences,

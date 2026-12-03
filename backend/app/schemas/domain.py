@@ -197,6 +197,7 @@ class Observation(SiteSentryModel):
     observation_role: ObservationRole
     equipment: Equipment
     observed_condition: ConditionStatus = ConditionStatus.UNKNOWN
+    observed_serial_numbers: list[str] = Field(default_factory=list)
     quantity_is_sufficiently_observable: bool | None = None
     extraction_confidence: ConfidenceScore | None = None
     field_confidences: dict[str, ConfidenceScore] = Field(default_factory=dict)

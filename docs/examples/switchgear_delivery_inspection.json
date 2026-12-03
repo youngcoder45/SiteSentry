@@ -129,6 +129,17 @@
           "specifications": {}
         },
         "observed_condition": "intact",
+        "observed_serial_numbers": [
+          "SN-SWG-001",
+          "SN-SWG-002",
+          "SN-SWG-003",
+          "SN-SWG-004",
+          "SN-SWG-005",
+          "SN-SWG-006",
+          "SN-SWG-007",
+          "SN-SWG-008",
+          "SN-SWG-009"
+        ],
         "quantity_is_sufficiently_observable": true,
         "extraction_confidence": 0.91,
         "field_confidences": {

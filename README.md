@@ -90,7 +90,7 @@ See [docs/architecture.md](docs/architecture.md) for the 8-layer system design a
 | **Phase 1** | Complete Pydantic domain models, validation rules, JSON fixtures | **Completed** |
 | **Phase 2** | Document intelligence (PDF text, OCR fallback, PO/challan/spec extraction) | **Completed** |
 | **Phase 3** | Visual intelligence (image validation, preprocessing, OCR, multimodal extraction) | **Completed** |
-| **Phase 4** | Deterministic reconciliation and contextual findings engine | Planned |
+| **Phase 4** | Deterministic reconciliation and contextual findings engine | **Completed** |
 | **Phase 5** | Inspection workflow, SQLite persistence, retry/idempotency, human review | Planned |
 | **Phase 6** | Full enterprise frontend dashboard and evidence viewer | Planned |
 | **Phase 7** | MCP server integration and external client verification | Planned |
@@ -172,19 +172,19 @@ npm run dev
 
 ## Project Status
 
-**Current Stage:** Phase 3 complete.
+**Current Stage:** Phase 4 complete.
 
-Implemented through Phase 3:
+Implemented through Phase 4:
 - Monorepo layout (`backend/`, `frontend/`, `mcp/`, `dataset/`, `docs/`, `tests/`)
 - Architecture, roadmap, and data-contract documentation with canonical JSON example
 - FastAPI backend with structured settings, health endpoint (`GET /health`), document extraction endpoint (`POST /api/documents/extract`), and pluggable AI providers (`MockAIProvider` and `GeminiAIProvider`)
 - Full Pydantic v2 domain models (`Project`, `Equipment`, `Document`, `Image`, `Inspection`, `Observation`, `Evidence`, `Finding`, `HumanReview`, `InspectionReport`) and matching TypeScript types
 - Document intelligence pipeline: PyMuPDF page text extraction, OCR fallback interface (`TesseractOCRBackend`), PO/delivery-challan/specification extraction, and page-level `Evidence` mapping
 - Visual intelligence pipeline (`POST /api/images/analyze`): photograph validation, Pillow preprocessing, label OCR, deterministic label parsing, multimodal extraction through `MockAIProvider`/`GeminiAIProvider`, and image `Evidence` with explicit quantity-verification bounds
+- Deterministic reconciliation engine (`backend/app/services/reconciliation/`): normalized exact comparisons for model, manufacturer, quantity, and destination; serial-deduplicated unit counts across photographs; purchase-order vs. delivery-challan conflict detection; findings that always carry evidence and escalate any uncertain or mismatched state to human review
 - Next.js TypeScript frontend starter displaying live backend connectivity status
 - Automated tests covering health/config, providers, domain schemas, PDF/OCR ingestion, document extraction, photograph validation/preprocessing, label parsing, visual-analysis bounds, and both extraction APIs
 
-Not yet implemented (scheduled for Phases 4–8):
-- Deterministic reconciliation engine
+Not yet implemented (scheduled for Phases 5–8):
 - Persistent SQLite database models and `/api/projects` / `/api/inspections` endpoints
 - Full inspection UI workflow and MCP tools
