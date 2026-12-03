@@ -88,8 +88,8 @@ See [docs/architecture.md](docs/architecture.md) for the 8-layer system design a
 | :--- | :--- | :--- |
 | **Phase 0** | Repository foundation, architecture docs, starter apps, `/health`, schema base | **Completed** |
 | **Phase 1** | Complete Pydantic domain models, validation rules, JSON fixtures | **Completed** |
-| **Phase 2** | Document intelligence (PDF text, OCR fallback, PO/challan/spec extraction) | Next |
-| **Phase 3** | Visual intelligence (image validation, preprocessing, OCR, multimodal extraction) | Planned |
+| **Phase 2** | Document intelligence (PDF text, OCR fallback, PO/challan/spec extraction) | **Completed** |
+| **Phase 3** | Visual intelligence (image validation, preprocessing, OCR, multimodal extraction) | Next |
 | **Phase 4** | Deterministic reconciliation and contextual findings engine | Planned |
 | **Phase 5** | Inspection workflow, SQLite persistence, retry/idempotency, human review | Planned |
 | **Phase 6** | Full enterprise frontend dashboard and evidence viewer | Planned |
@@ -161,18 +161,19 @@ npm run build
 
 ## Project Status
 
-**Current Stage:** Phase 1 complete.
+**Current Stage:** Phase 2 complete.
 
-Implemented through Phase 1:
+Implemented through Phase 2:
 - Monorepo layout (`backend/`, `frontend/`, `mcp/`, `dataset/`, `docs/`, `tests/`)
 - Architecture, roadmap, and data-contract documentation with canonical JSON example
-- FastAPI backend skeleton with structured settings, health endpoint (`GET /health`), and AI provider base/mock interface
+- FastAPI backend with structured settings, health endpoint (`GET /health`), document extraction endpoint (`POST /api/documents/extract`), and pluggable AI providers (`MockAIProvider` and `GeminiAIProvider`)
 - Full Pydantic v2 domain models (`Project`, `Equipment`, `Document`, `Image`, `Inspection`, `Observation`, `Evidence`, `Finding`, `HumanReview`, `InspectionReport`) and matching TypeScript types
+- Document intelligence pipeline: PyMuPDF page text extraction, OCR fallback interface (`TesseractOCRBackend`), PO/delivery-challan/specification extraction, and page-level `Evidence` mapping
 - Next.js TypeScript frontend starter displaying live backend connectivity status
-- Automated tests for health endpoint, config, mock AI provider, schema validation, and JSON serialization
+- Automated tests covering health/config, providers, domain schemas, PDF/OCR ingestion, and document extraction API
 
-Not yet implemented (scheduled for Phases 2–8):
-- Document PDF/OCR parsing and image analysis pipelines
+Not yet implemented (scheduled for Phases 3–8):
+- Visual intelligence pipeline for physical site photographs
 - Deterministic reconciliation engine
-- Persistent SQLite database models and upload/inspection API endpoints
+- Persistent SQLite database models and `/api/projects` / `/api/inspections` endpoints
 - Full inspection UI workflow and MCP tools

@@ -24,10 +24,10 @@ Development is strictly phase-gated across 8 phases. Each phase must produce wor
 
 ---
 
-## Phase 2 — Document Intelligence
+## Phase 2 — Document Intelligence (Completed)
 - **Objective:** Parse PDFs (native text + scanned OCR fallback) into structured expected records with page-level provenance.
 - **Targets:** Purchase Orders, Delivery Challans, Equipment Specifications.
-- **Acceptance Criteria:** Uploading a sample PO returns structured equipment expectations with page references and raw citations.
+- **Acceptance Criteria:** Uploading a sample PO via `POST /api/documents/extract` returns structured equipment `Observation` records with `Equipment` attributes and `Evidence` page references.
 
 ---
 

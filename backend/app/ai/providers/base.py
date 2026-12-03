@@ -1,9 +1,12 @@
-"""AI provider abstraction and error types."""
+"""AI provider abstraction, structured extraction outputs, and error types."""
 
 from abc import ABC, abstractmethod
+from datetime import date
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.base import ConfidenceScore
 
 
 class ProviderError(Exception):
@@ -11,7 +14,7 @@ class ProviderError(Exception):
 
 
 class ProviderUnavailableError(ProviderError):
-    """Raised when an AI provider cannot be reached or lacks credentials."""
+    """Raised when an AI provider cannot be reached, is rate-limited, or lacks credentials."""
 
 
 class ProviderTimeoutError(ProviderError):
@@ -20,6 +23,36 @@ class ProviderTimeoutError(ProviderError):
 
 class MalformedOutputError(ProviderError):
     """Raised when a model returns output that fails schema validation."""
+
+
+class ExtractedDocumentItem(BaseModel):
+    """Structured equipment/delivery record extracted from a project document."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    name: str | None = None
+    category: str | None = None
+    manufacturer: str | None = None
+    model_number: str | None = None
+    serial_number: str | None = None
+    quantity: int | None = Field(default=None, ge=0)
+    unit: str | None = None
+    destination: str | None = None
+    delivery_date: date | None = None
+    purchase_order_number: str | None = None
+    specifications: dict[str, str | int | float | bool] = Field(default_factory=dict)
+    page_number: int | None = Field(default=None, ge=1)
+    source_snippet: str | None = None
+    field_confidences: dict[str, ConfidenceScore] = Field(default_factory=dict)
+
+
+class DocumentExtractionOutput(BaseModel):
+    """Validated structured payload returned by document extraction providers."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    items: list[ExtractedDocumentItem] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
 
 
 class ProviderHealth(BaseModel):

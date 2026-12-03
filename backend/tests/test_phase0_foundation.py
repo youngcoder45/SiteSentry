@@ -37,16 +37,19 @@ def test_mock_ai_provider_returns_explicit_stub() -> None:
     provider = get_ai_provider(settings)
     assert isinstance(provider, MockAIProvider)
 
-    doc_result = provider.extract_document_fields("PO-001 Switchgear", "purchase_order")
+    doc_result = provider.extract_document_fields(
+        "Purchase Order: PO-001\nModel Number: SWG-480-A\nQuantity: 10 units",
+        "purchase_order",
+    )
     assert doc_result.provider == "mock"
-    assert doc_result.data["status"] == "not_implemented_in_phase_0"
+    assert doc_result.data["items"][0]["model_number"] == "SWG-480-A"
 
     img_result = provider.analyze_equipment_image(b"fake-bytes", "image/jpeg")
     assert img_result.provider == "mock"
     assert img_result.data["byte_length"] == len(b"fake-bytes")
 
 
-def test_gemini_provider_raises_unavailable_in_phase_0() -> None:
-    settings = Settings(ai_provider="gemini")
+def test_gemini_provider_without_key_raises_unavailable() -> None:
+    settings = Settings(ai_provider="gemini", gemini_api_key=None)
     with pytest.raises(ProviderUnavailableError):
         get_ai_provider(settings)
