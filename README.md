@@ -157,6 +157,17 @@ npm run lint
 npm run build
 ```
 
+### Frontend Troubleshooting
+
+If `next dev` fails at runtime with an error such as `__webpack_modules__[moduleId] is not a function`, the local `.next` build cache is stale or was produced by a different version of the source (a common result of switching between `next build` and `next dev` with an outdated cache). Reset it and start again:
+
+```bash
+cd frontend
+npm run clean      # deletes .next
+npm run dev
+# or, in one step: npm run dev:clean
+```
+
 ---
 
 ## Project Status
