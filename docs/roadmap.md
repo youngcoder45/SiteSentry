@@ -31,17 +31,24 @@ Development is strictly phase-gated across 8 phases. Each phase must produce wor
 
 ---
 
-## Phase 3 — Visual Intelligence
+## Phase 3 — Visual Intelligence (Completed)
 - **Objective:** Process site photographs using validation, preprocessing, OCR, and multimodal extraction behind `AIProvider`.
-- **Targets:** Manufacturer, model number, serial number (when readable), observable quantity, visible packaging damage, image references.
-- **Acceptance Criteria:** Uploading a sample photograph returns structured observations with confidence scores and explicit `unknown` states when unreadable.
+- **Deliverables:**
+  - `backend/app/services/images/preprocessing.py` — Pillow validation (decode, format, minimum dimension, size ceiling), EXIF normalization, analysis downscale, OCR preprocessing, low-resolution warnings
+  - `backend/app/services/images/label_parser.py` — deterministic extraction of manufacturer, model, serials, declared quantity, and destination from label OCR text, with per-field snippets
+  - `backend/app/services/images/analyzer.py` — merges OCR and vision output, builds `Observation` with image `Evidence`, and applies quantity/conflict guards
+  - `ObservedLabel` / `VisualAnalysisOutput` provider contracts; deterministic mock visual path; Gemini `analyze_equipment_image` with inline image data
+  - `POST /api/images/analyze` returning the `Image`, `Observation`, preprocessing metadata, label text, and warnings
+  - Phase 3 test suite covering validation, preprocessing, label parsing, epistemic bounds, provider conflicts, Gemini output validation, and the API
+- **Acceptance Criteria:** Uploading a sample photograph returns structured observations with image evidence references, confidence scores, and explicit `unknown` states when unreadable. A vision-model quantity guess is never promoted to a verified count, and OCR/vision disagreements are surfaced instead of silently resolved.
 
 ---
 
-## Phase 4 — Reconciliation and Contextual Intelligence
+## Phase 4 — Reconciliation and Contextual Intelligence (Next)
 - **Objective:** Deterministic Python comparison between expected records and physical observations.
 - **Capabilities:** Match verification, quantity mismatch, model/manufacturer mismatch, conflicting documents, insufficient visual evidence, unreadable label escalation.
 - **Acceptance Criteria:** 10 expected vs. 9 observed generates a quantity discrepancy; unreadable label produces `uncertain` / human review rather than a fabricated mismatch.
+- **Inputs available from earlier phases:** expected/delivery `Observation` records with page evidence (Phase 2) and physical `Observation` records with image evidence and `quantity_is_sufficiently_observable` (Phase 3).
 
 ---
 

@@ -32,7 +32,7 @@ def test_settings_defaults_and_cors_parsing() -> None:
     assert "http://localhost:3000" in settings.cors_origin_list
 
 
-def test_mock_ai_provider_returns_explicit_stub() -> None:
+def test_mock_ai_provider_extracts_without_fabricating() -> None:
     settings = Settings(ai_provider="mock")
     provider = get_ai_provider(settings)
     assert isinstance(provider, MockAIProvider)
@@ -44,9 +44,11 @@ def test_mock_ai_provider_returns_explicit_stub() -> None:
     assert doc_result.provider == "mock"
     assert doc_result.data["items"][0]["model_number"] == "SWG-480-A"
 
+    # Without OCR label text the mock provider must not invent visual attributes.
     img_result = provider.analyze_equipment_image(b"fake-bytes", "image/jpeg")
     assert img_result.provider == "mock"
-    assert img_result.data["byte_length"] == len(b"fake-bytes")
+    assert img_result.data["labels"] == []
+    assert any("No OCR label text" in warning for warning in img_result.warnings)
 
 
 def test_gemini_provider_without_key_raises_unavailable() -> None:

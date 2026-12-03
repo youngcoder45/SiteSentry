@@ -80,10 +80,17 @@ SiteSentry is designed to be:
 - Parses purchase orders, delivery challans, and equipment specifications.
 - Preserves page numbers and raw snippet citations for every extracted attribute.
 
-### Layer 4: Visual Intelligence (`backend/app/services/vision/` — Phase 3)
-- Validates and optionally preprocesses site photographs (OpenCV).
-- Combines OCR for equipment nameplates/labels with multimodal VLM extraction through the AI provider abstraction.
-- Explicitly enforces epistemic bounds: e.g., a single close-up photo cannot prove total delivery quantity.
+### Layer 4: Visual Intelligence (`backend/app/services/images/` — Phase 3, implemented)
+- Validates uploads (JPEG/PNG/WEBP, decode verification, minimum dimension, size limit) and normalizes them with Pillow: EXIF orientation, downscale for analysis, grayscale + contrast stretch + upscale for OCR. OpenCV is not required; it remains optional for future advanced preprocessing.
+- Reads labels with an injectable OCR backend (`TesseractOCRBackend` locally, deterministic fakes in tests) and parses only explicitly printed fields in deterministic Python.
+- Sends the normalized image plus OCR text to the AI provider for multimodal extraction, validated against `VisualAnalysisOutput`.
+- Enforces epistemic bounds structurally: a vision-model unit count is advisory metadata, and `equipment.quantity` is populated only from distinct readable serial numbers.
+
+**Phase 3 epistemic guarantees**
+- An unreadable label yields `null` attributes plus an explicit warning; nothing is inferred.
+- When OCR label text and vision output disagree, deterministic OCR text wins and the conflict is recorded in `warnings`.
+- Observation quantity is the count of distinct serials read in that photograph, never a claim about the whole delivery; `quantity_is_sufficiently_observable` requires at least two distinct serials.
+- Every observation carries at least one `Evidence` row referencing the photograph, with the exact OCR line for each cited field.
 
 ### Layer 5: Data Normalization (`backend/app/schemas/`)
 - Common typed schemas (`Project`, `Equipment`, `Document`, `Image`, `Inspection`, `Observation`, `Evidence`, `Finding`, `HumanReview`).
@@ -110,6 +117,6 @@ SiteSentry is designed to be:
 All multimodal/LLM calls go through `AIProvider`:
 - `base.py`: Abstract interface, structured request/response contracts, error types (`ProviderUnavailableError`, `ProviderTimeoutError`, `MalformedOutputError`).
 - `mock.py`: Deterministic local provider for offline development and automated tests.
-- `gemini.py` (Phases 2–3): Production provider using `GEMINI_API_KEY` with strict timeouts, retry/rate-limit handling, and Pydantic output validation.
+- `gemini.py` (Phases 2–3): Production provider using `GEMINI_API_KEY` with strict timeouts, retry/rate-limit handling, and Pydantic output validation for both document text (`DocumentExtractionOutput`) and photographs (`VisualAnalysisOutput`, sent as inline image data).
 
 Failed extractions raise structured provider errors or return explicit `unknown` states—never silent fallbacks to fabricated findings.

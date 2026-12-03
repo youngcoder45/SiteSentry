@@ -77,7 +77,7 @@ See [docs/architecture.md](docs/architecture.md) for the 8-layer system design a
 
 - **Frontend:** Next.js (App Router), TypeScript, React, Tailwind CSS, Lucide Icons
 - **Backend:** Python 3.12+, FastAPI, Pydantic v2, SQLite (repository-abstracted for PostgreSQL migration)
-- **Document & Visual Intelligence (Phases 2–3):** PyMuPDF, Tesseract/PaddleOCR, OpenCV, Pluggable Multimodal AI Provider (`mock` and `gemini`)
+- **Document & Visual Intelligence (Phases 2–3):** PyMuPDF, Tesseract OCR, Pillow (validation/preprocessing), optional OpenCV for future preprocessing, Pluggable Multimodal AI Provider (`mock` and `gemini`)
 - **Agent Interoperability (Phase 7):** Official Python MCP SDK
 
 ---
@@ -89,7 +89,7 @@ See [docs/architecture.md](docs/architecture.md) for the 8-layer system design a
 | **Phase 0** | Repository foundation, architecture docs, starter apps, `/health`, schema base | **Completed** |
 | **Phase 1** | Complete Pydantic domain models, validation rules, JSON fixtures | **Completed** |
 | **Phase 2** | Document intelligence (PDF text, OCR fallback, PO/challan/spec extraction) | **Completed** |
-| **Phase 3** | Visual intelligence (image validation, preprocessing, OCR, multimodal extraction) | Next |
+| **Phase 3** | Visual intelligence (image validation, preprocessing, OCR, multimodal extraction) | **Completed** |
 | **Phase 4** | Deterministic reconciliation and contextual findings engine | Planned |
 | **Phase 5** | Inspection workflow, SQLite persistence, retry/idempotency, human review | Planned |
 | **Phase 6** | Full enterprise frontend dashboard and evidence viewer | Planned |
@@ -172,19 +172,19 @@ npm run dev
 
 ## Project Status
 
-**Current Stage:** Phase 2 complete.
+**Current Stage:** Phase 3 complete.
 
-Implemented through Phase 2:
+Implemented through Phase 3:
 - Monorepo layout (`backend/`, `frontend/`, `mcp/`, `dataset/`, `docs/`, `tests/`)
 - Architecture, roadmap, and data-contract documentation with canonical JSON example
 - FastAPI backend with structured settings, health endpoint (`GET /health`), document extraction endpoint (`POST /api/documents/extract`), and pluggable AI providers (`MockAIProvider` and `GeminiAIProvider`)
 - Full Pydantic v2 domain models (`Project`, `Equipment`, `Document`, `Image`, `Inspection`, `Observation`, `Evidence`, `Finding`, `HumanReview`, `InspectionReport`) and matching TypeScript types
 - Document intelligence pipeline: PyMuPDF page text extraction, OCR fallback interface (`TesseractOCRBackend`), PO/delivery-challan/specification extraction, and page-level `Evidence` mapping
+- Visual intelligence pipeline (`POST /api/images/analyze`): photograph validation, Pillow preprocessing, label OCR, deterministic label parsing, multimodal extraction through `MockAIProvider`/`GeminiAIProvider`, and image `Evidence` with explicit quantity-verification bounds
 - Next.js TypeScript frontend starter displaying live backend connectivity status
-- Automated tests covering health/config, providers, domain schemas, PDF/OCR ingestion, and document extraction API
+- Automated tests covering health/config, providers, domain schemas, PDF/OCR ingestion, document extraction, photograph validation/preprocessing, label parsing, visual-analysis bounds, and both extraction APIs
 
-Not yet implemented (scheduled for Phases 3–8):
-- Visual intelligence pipeline for physical site photographs
+Not yet implemented (scheduled for Phases 4–8):
 - Deterministic reconciliation engine
 - Persistent SQLite database models and `/api/projects` / `/api/inspections` endpoints
 - Full inspection UI workflow and MCP tools

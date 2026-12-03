@@ -39,7 +39,7 @@ class TesseractOCRBackend:
                 text="",
                 confidence=None,
                 warnings=[
-                    "Tesseract OCR binary is not installed; scanned content could not be OCR-processed."
+                    "Tesseract OCR binary is not installed; OCR-dependent content (scanned pages and equipment labels) could not be processed."
                 ],
             )
 

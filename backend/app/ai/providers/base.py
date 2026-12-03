@@ -6,7 +6,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.base import ConfidenceScore
+from app.schemas.base import ConditionStatus, ConfidenceScore
+from app.schemas.domain import ImageRegion
 
 
 class ProviderError(Exception):
@@ -55,6 +56,39 @@ class DocumentExtractionOutput(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+class ObservedLabel(BaseModel):
+    """A single equipment or shipping label read from a photograph."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    manufacturer: str | None = None
+    model_number: str | None = None
+    serial_number: str | None = None
+    description: str | None = None
+    destination: str | None = None
+    region: ImageRegion | None = None
+    field_confidences: dict[str, ConfidenceScore] = Field(default_factory=dict)
+
+
+class VisualAnalysisOutput(BaseModel):
+    """Validated structured payload returned by visual analysis providers.
+
+    ``visible_unit_count`` is advisory only: the pipeline never promotes a model's
+    visual guess to a verified observation quantity.
+    """
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+
+    labels: list[ObservedLabel] = Field(default_factory=list)
+    observed_condition: ConditionStatus = ConditionStatus.UNKNOWN
+    damage_indicators: list[str] = Field(default_factory=list)
+    visible_unit_count: int | None = Field(default=None, ge=0)
+    count_method: str | None = None
+    quantity_is_sufficiently_observable: bool = False
+    notes: str | None = None
+    warnings: list[str] = Field(default_factory=list)
+
+
 class ProviderHealth(BaseModel):
     """Health metadata for the configured AI provider."""
 
@@ -94,6 +128,10 @@ class AIProvider(ABC):
 
     @abstractmethod
     def analyze_equipment_image(
-        self, image_bytes: bytes, mime_type: str
+        self, image_bytes: bytes, mime_type: str, ocr_text: str | None = None
     ) -> ExtractionResult:
-        """Extract observed equipment attributes from a site photograph."""
+        """Extract observed equipment attributes from a site photograph.
+
+        ``data`` must validate against :class:`VisualAnalysisOutput`; ``ocr_text`` is any
+        label text the deterministic OCR stage already produced for the same photograph.
+        """
